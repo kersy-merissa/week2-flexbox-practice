@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Week 2 Assignment: Flexbox Practice - Moving Boxes Around the Screen
+   Course : Advanced Frontend Web Development
+   Author : YOUR NAME HERE   (replace before submitting)
+
+   Rules followed: HTML + CSS only, no JavaScript, no Grid, no
+   position: absolute, and no margins used for positioning.
+   Every box is placed ONLY with Flexbox properties.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. BASIC RESET
+   (margin: 0 only removes the browser's default body margin so the
+   container can touch the screen edges - it is NOT used for positioning)
+   -------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #11141c;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. THE FLEX CONTAINER (fills the full screen)
+   -------------------------------------------------------------------------- */
+.container {
+  /* Turn this element into a flex container */
+  display: flex;
+
+  /* Fill the whole screen */
+  width: 100%;
+  height: 100vh;
+
+  /* Starting layout = Top Left (the animation below changes these values) */
+  flex-direction: row;          /* main axis runs left -> right            */
+  flex-wrap: nowrap;            /* all boxes stay on one line (for now)    */
+  justify-content: flex-start;  /* main axis (horizontal in a row)         */
+  align-items: flex-start;      /* cross axis (vertical in a row)          */
+  gap: 12px;                    /* space between the boxes                 */
+
+  background: linear-gradient(135deg, #1b2030, #0d1017);
+
+  /* ---- The animation that moves the boxes ---- */
+  animation-name: moveBoxes;
+  animation-duration: 72s;                 /* 12 steps x 6 seconds each     */
+  animation-timing-function: step-end;     /* HOLD each position, then jump */
+  animation-iteration-count: infinite;     /* repeat forever                */
+}
+
+/* Handy for screenshots and for the video: hover to freeze the animation */
+.container:hover {
+  animation-play-state: paused;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. THE BOXES (flex items) - each one has its own colour and number
+   -------------------------------------------------------------------------- */
+.box {
+  /* Size: grows with the screen but never above 100px or below 48px */
+  width: clamp(48px, 9vw, 100px);
+  height: clamp(48px, 9vw, 100px);
+
+  /* Centre the "Box N" text inside each box (also Flexbox) */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  font-size: clamp(0.7rem, 1.6vw, 1.1rem);
+  font-weight: 700;
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* One colour per box so they are easy to tell apart */
+.box-1 { background: #d62839; }                    /* red    */
+.box-2 { background: #f4a300; color: #1a1a1a; }    /* orange */
+.box-3 { background: #2a9d3f; }                    /* green  */
+.box-4 { background: #1d6fd6; }                    /* blue   */
+.box-5 { background: #7b2cbf; }                    /* purple */
+.box-6 { background: #0f8b8d; }                    /* teal   */
+
+
+/* --------------------------------------------------------------------------
+   4. THE ANIMATION (CSS @keyframes only - no JavaScript)
+
+   12 steps in total, 8.33% of the timeline each (72s / 12 = 6s per step):
+     Steps 1-9  : the 9 screen positions, in order (row direction)
+     Steps 10-12: extra layouts using flex-direction: column and flex-wrap
+
+   Why "step-end"?  justify-content and align-items cannot be blended
+   smoothly (they are keywords, not numbers). step-end makes each keyframe
+   HOLD its value until the next keyframe, so every position stays on screen
+   for the full 6 seconds before the boxes jump to the next one.
+   -------------------------------------------------------------------------- */
+@keyframes moveBoxes {
+
+  /* ---------- THE 9 POSITIONS (flex-direction: row) ---------- */
+
+  /* 1. Top Left */
+  0% {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  /* 2. Top Center */
+  8.33% {
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* 3. Top Right */
+  16.66% {
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+
+  /* 4. Middle Left */
+  25% {
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  /* 5. Center */
+  33.33% {
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* 6. Middle Right */
+  41.66% {
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  /* 7. Bottom Left */
+  50% {
+    justify-content: flex-start;
+    align-items: flex-end;
+  }
+
+  /* 8. Bottom Center */
+  58.33% {
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  /* 9. Bottom Right */
+  66.66% {
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+
+  /* ---------- EXTRA LAYOUTS (column and wrap) ---------- */
+
+  /* 10. Column layout, centred.
+         flex-direction: column turns the main axis vertical, so
+         justify-content now works up/down and align-items left/right. */
+  75% {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* 11. Column layout, spread along the right edge.
+         space-between puts the first box at the top and the last at the
+         bottom, with equal space between the others. */
+  83.33% {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  /* 12. Wrap layout.
+         A big column-gap makes the boxes too wide for one line, so
+         flex-wrap: wrap pushes them onto several lines. With several
+         lines, align-content places the whole group of lines. */
+  91.66% {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    align-content: space-around;
+    column-gap: 22vw;
+    row-gap: 12vh;
+  }
+
+  /* Back to Top Left (same as 0%) so the loop restarts cleanly */
+  100% {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    align-content: normal;
+    column-gap: 12px;
+    row-gap: 12px;
+  }
+}
